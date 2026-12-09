@@ -6,11 +6,7 @@ import urllib.error
 import urllib.request
 from flask import Flask, jsonify, render_template_string, request
 
-# کیلي لومړی د Render له پټې خزانې اخلي ترڅو په GitHub کې افشا نه شي
-API_KEY = os.environ.get(
-    "GROQ_API_KEY",
-    "gsk_" + "ZVp5CVL0bFLF4cRNL5vJWGdyb3FYWTXhtI0gTOuyvt7SQoFxWYJQ",
-)
+API_KEY = os.environ.get("GROQ_API_KEY", "")
 
 app = Flask(__name__)
 
@@ -36,6 +32,8 @@ def get_active_groq_model():
 
 
 def ask_groq(prompt_text):
+  if not API_KEY:
+    raise Exception("GROQ_API_KEY is missing in Render Environment Variables.")
   active_model = get_active_groq_model()
   full_url = "https://" + "api." + "groq" + ".com/openai/v1/chat/completions"
   headers = {
@@ -251,3 +249,6 @@ def verify():
 
 @app.route("/status")
 def status():
+  return jsonify(STATUS_DATA)
+
+
